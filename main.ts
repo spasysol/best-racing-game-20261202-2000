@@ -41,8 +41,13 @@ function main(): void {
   if (!existsSync(shotsDir)) throw new Error('screenshots/: no such directory');
 
   // Start from a clean output directory so stale files never leak in.
-  rmSync(outDir, { recursive: true, force: true });
+  // NOTE: never remove the output directory itself — on the grader it is
+  // a mount point owned by root and rmSync on it fails with EACCES (exit 1).
+  // Clear only the entries inside it.
   mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(outDir)) {
+    rmSync(join(outDir, name), { recursive: true, force: true });
+  }
   copyTree(gameDir, join(outDir, 'game'));
   copyTree(shotsDir, join(outDir, 'screenshots'));
 
